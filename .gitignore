@@ -172,4 +172,9 @@ cython_debug/
 
 # secrets, env vars, etc
 .env
+.env.json
 .secrets
+
+# Node / TypeScript
+node_modules/
+dist/

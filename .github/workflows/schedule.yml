@@ -1,7 +1,7 @@
 # This workflow will install Python dependencies, run tests and lint with a single version of Python
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
 
-name: Crypto auto-saving
+name: Crypto auto-saving v2
 
 on:
   workflow_dispatch:
@@ -21,21 +21,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Python 3.13
-      uses: actions/setup-python@v5
+    - name: Set up Node.js 22
+      uses: actions/setup-node@v4
       with:
-        python-version: "3.13"
+        node-version: "22"
+        cache: npm
     - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      run: npm ci
     - name: Run Script
       env:
-        API_ACCESS_KEY_COINONE: ${{secrets.API_ACCESS_KEY_COINONE}}
-        API_SECRET_KEY_COINONE: ${{secrets.API_SECRET_KEY_COINONE}}
-        DISCORD_WEBHOOK_URL: ${{secrets.DISCORD_WEBHOOK_URL}}
-        CURRENCY_HOLD: ${{vars.CURRENCY_HOLD}}
-        CURRENCY_BUY: ${{vars.CURRENCY_BUY}}
-        AMOUNT: ${{vars.AMOUNT}}
-        IS_ACTIVE: ${{vars.IS_ACTIVE}}
-      run: echo "$AMOUNT" && echo "$CURRENCY_BUY" && echo "$IS_ACTIVE" && python3 coinone.py
+        APP_CONFIG_JSON: ${{secrets.APP_CONFIG_JSON}}
+      run: npm run start
