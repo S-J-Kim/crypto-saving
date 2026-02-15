@@ -24,6 +24,26 @@ export class StdoutLogger {
   }
 }
 
+export class StdoutOnlyMessageLogger implements MessageLogger {
+  private readonly stdoutLogger: StdoutLogger;
+
+  constructor(enabled: boolean) {
+    this.stdoutLogger = new StdoutLogger(enabled);
+  }
+
+  info(message: string): void {
+    this.stdoutLogger.info(message);
+  }
+
+  error(message: string): void {
+    this.stdoutLogger.error(message);
+  }
+
+  async notify(message: string): Promise<void> {
+    this.stdoutLogger.info(message);
+  }
+}
+
 export class DiscordWebhookLogger {
   constructor(private readonly webhookUrl: string) {}
 

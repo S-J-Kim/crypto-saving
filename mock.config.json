@@ -1,0 +1,20 @@
+{
+  "exchange": {
+    "access_token": "mock-access-token",
+    "secret_key": "mock-secret-key"
+  },
+  "discord": {
+    "webhook_url": "https://example.com/webhook"
+  },
+  "runtime": {
+    "is_active": true,
+    "quote_currency": "KRW",
+    "order_type": "MARKET",
+    "log_to_stdout": true,
+    "minor_version": "v2.1.0"
+  },
+  "buy_targets": {
+    "BTC": 20000,
+    "ETH": 10000
+  }
+}

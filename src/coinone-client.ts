@@ -1,30 +1,10 @@
 import { createHmac, randomUUID } from "node:crypto";
-
-export interface CoinoneApiError {
-  result: "error";
-  error_code?: string;
-  error_msg?: string;
-}
-
-export interface CoinoneApiSuccess {
-  result: "success";
-  error_code: string;
-}
-
-export interface Balance {
-  available: string;
-  limit: string;
-  average_price: string;
-  currency: string;
-}
-
-export interface BalanceAllResponse extends CoinoneApiSuccess {
-  balances: Balance[];
-}
-
-export interface PlaceOrderResponse extends CoinoneApiSuccess {
-  order_id: string;
-}
+import {
+  BalanceAllResponse,
+  ExchangeGateway,
+  PlaceMarketBuyOrderInput,
+  PlaceOrderResponse
+} from "./exchange-gateway";
 
 interface TickerBookItem {
   price: string;
@@ -43,7 +23,7 @@ interface TickerResponse {
 
 type PrivateResponse = Record<string, unknown> & { result?: string; error_code?: string; error_msg?: string };
 
-export class CoinoneClient {
+export class CoinoneClient implements ExchangeGateway {
   private readonly baseUrl = "https://api.coinone.co.kr";
 
   constructor(
@@ -71,13 +51,7 @@ export class CoinoneClient {
     return price;
   }
 
-  async placeMarketBuyOrder(input: {
-    quoteCurrency: string;
-    targetCurrency: string;
-    amount: number;
-    limitPrice?: number;
-    userOrderId?: string;
-  }): Promise<PlaceOrderResponse> {
+  async placeMarketBuyOrder(input: PlaceMarketBuyOrderInput): Promise<PlaceOrderResponse> {
     const payload: Record<string, unknown> = {
       access_token: this.accessToken,
       side: "BUY",
@@ -87,9 +61,6 @@ export class CoinoneClient {
       amount: this.normalizeAmount(input.amount)
     };
 
-    if (input.limitPrice && Number.isFinite(input.limitPrice)) {
-      payload.limit_price = this.normalizeAmount(input.limitPrice);
-    }
     if (input.userOrderId) {
       payload.user_order_id = input.userOrderId;
     }
@@ -151,7 +122,7 @@ export class CoinoneClient {
     }
   }
 
-  private assertSuccess<T extends CoinoneApiSuccess>(response: PrivateResponse): T {
+  private assertSuccess<T extends { result: "success"; error_code: string }>(response: PrivateResponse): T {
     if (response.result !== "success" || response.error_code !== "0") {
       const errorCode = String(response.error_code ?? "unknown");
       const errorMsg = String(response.error_msg ?? "API error");

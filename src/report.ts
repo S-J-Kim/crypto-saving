@@ -1,4 +1,4 @@
-import { Balance } from "./coinone-client";
+import { Balance } from "./exchange-gateway";
 
 export interface OrderAttemptResult {
   ticker: string;
@@ -6,6 +6,8 @@ export interface OrderAttemptResult {
   success: boolean;
   orderId?: string;
   errorMessage?: string;
+  filledQty?: number;
+  filledAmount?: number;
 }
 
 function toNumber(value: string): number {
@@ -138,6 +140,7 @@ export function buildExecutionReport(input: {
   balances: Balance[];
   currentPrices: Record<string, number>;
   trackedTickers: string[];
+  minorVersion: string;
   isActive: boolean;
 }): string {
   const lines: string[] = [];
@@ -152,7 +155,9 @@ export function buildExecutionReport(input: {
   } else {
     for (const result of input.orderResults) {
       if (result.success) {
-        lines.push(`- ✅ ${result.ticker} · ${formatKrw(result.requestedAmount)} · order_id=${result.orderId}`);
+        const filledQtyText = result.filledQty !== undefined ? `${formatQty(result.filledQty)} ${result.ticker}` : "-";
+        const filledAmountText = result.filledAmount !== undefined ? formatKrw(result.filledAmount) : "-";
+        lines.push(`- ✅ ${result.ticker} · 요청 ${formatKrw(result.requestedAmount)} · 체결 ${filledQtyText} / ${filledAmountText} · order_id=${result.orderId}`);
       } else {
         lines.push(`- ❌ ${result.ticker} · ${formatKrw(result.requestedAmount)} · 사유: ${result.errorMessage ?? "알 수 없음"}`);
       }
@@ -184,6 +189,8 @@ export function buildExecutionReport(input: {
     }));
   }
   lines.push(renderPnlCards(pnlRows, input.quoteCurrency));
+  lines.push("");
+  lines.push(`version: ${input.minorVersion}`);
 
   return lines.join("\n");
 }

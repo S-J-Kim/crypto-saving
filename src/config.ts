@@ -14,6 +14,7 @@ export interface AppConfig {
     order_type?: "MARKET";
     limit_price_multiplier?: number;
     log_to_stdout?: boolean;
+    minor_version?: string;
   };
   buy_targets: Record<string, number>;
 }
@@ -102,6 +103,9 @@ function parseAndValidateConfig(raw: string, parseErrorPrefix: string): AppConfi
   if (runtime.log_to_stdout !== undefined) {
     assertCondition(typeof runtime.log_to_stdout === "boolean", "runtime.log_to_stdout은 boolean이어야 합니다.");
   }
+  if (runtime.minor_version !== undefined) {
+    assertCondition(typeof runtime.minor_version === "string" && runtime.minor_version.trim().length > 0, "runtime.minor_version은 비어있지 않은 문자열이어야 합니다.");
+  }
 
   const buyTargets = validateBuyTargets(parsed.buy_targets);
 
@@ -118,7 +122,8 @@ function parseAndValidateConfig(raw: string, parseErrorPrefix: string): AppConfi
       quote_currency: runtime.quote_currency.toUpperCase(),
       order_type: "MARKET",
       limit_price_multiplier: runtime.limit_price_multiplier,
-      log_to_stdout: runtime.log_to_stdout ?? true
+      log_to_stdout: runtime.log_to_stdout ?? true,
+      minor_version: runtime.minor_version ?? "v2.1.0"
     },
     buy_targets: buyTargets
   };

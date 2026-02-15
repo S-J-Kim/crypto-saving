@@ -1,6 +1,6 @@
 {
   "name": "crypto-saving-v2",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Coinone DCA auto-buy script (TypeScript)",
   "type": "commonjs",
@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && node dist/index.js",
     "dev": "tsx src/index.ts",
+    "dev:mock": "APP_CONFIG_JSON=\"$(node -e 'const fs=require(\"fs\");process.stdout.write(fs.readFileSync(\"mock.config.json\",\"utf-8\"));')\" tsx src/index.mock.ts",
     "check": "tsc --noEmit",
     "discord:test": "tsx src/discord-webhook-test.ts"
   },
